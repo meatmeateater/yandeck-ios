@@ -33,6 +33,33 @@ final class FamilyFlowTests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
+    func testLoginStaysOpenAndAcceptsInput() throws {
+        tap("settings")
+        let login = app.buttons["openLogin"].firstMatch
+        guard login.waitForExistence(timeout: 5) else {
+            if app.staticTexts["尚未設定雲端例句。仍可離線收字與複習。"].exists || app.buttons["登出"].exists {
+                throw XCTSkip("Requires a configured, signed-out simulator.")
+            }
+            return XCTFail("Missing sign-in entry")
+        }
+        for _ in 0..<2 {
+            XCTAssertTrue(login.wait(for: \.isHittable, toEqual: true, timeout: 8))
+            login.tap()
+            let email = app.textFields["電子郵件"]
+            XCTAssertTrue(email.waitForExistence(timeout: 5))
+            email.tap()
+            email.typeText("reader@example.invalid")
+            let password = app.secureTextFields["密碼"]
+            XCTAssertTrue(password.waitForExistence(timeout: 5))
+            password.tap()
+            password.typeText("fixture")
+            XCTAssertEqual(email.value as? String, "reader@example.invalid")
+            XCTAssertTrue(app.buttons["submitLogin"].wait(for: \.isEnabled, toEqual: true, timeout: 5))
+            tap("closeExample")
+            XCTAssertTrue(app.navigationBars["複習設定"].waitForExistence(timeout: 5))
+        }
+    }
+
     func testCardsAndResumingAfterTermination() {
         snap("01-today")
         tap("library")
@@ -222,5 +249,54 @@ final class FamilyFlowTests: XCTestCase {
         XCTAssertTrue(field("quizImage").waitForExistence(timeout: 12))
         snap("13-picture-quiz")
         tap("closeQuiz")
+    }
+    func testEnglishOfflineExampleDismissAndLanguageChange() {
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Today"].waitForExistence(timeout: 12))
+        tap("collect")
+        let term = field("term")
+        XCTAssertTrue(term.waitForExistence(timeout: 10))
+        term.tap()
+        term.typeText("invoice")
+        if app.buttons["Hide keyboard"].exists { tap("Hide keyboard") }
+        XCTAssertEqual(app.buttons["example"].label, "AI Example")
+        tap("example")
+        XCTAssertTrue(app.navigationBars["AI Example"].waitForExistence(timeout: 10))
+        snap("14-english-example")
+        tap("closeExample")
+        XCTAssertEqual(field("term").value as? String, "invoice")
+        tap("draft")
+        XCTAssertTrue(app.buttons["draftList"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["draftList"].label.contains("1 card to check"))
+        snap("15-english-today")
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hant)", "-AppleLocale", "zh_TW"]
+        app.launch()
+        tap("draftList")
+        tap("edit.invoice")
+        XCTAssertTrue(app.navigationBars["編輯詞卡"].waitForExistence(timeout: 10))
+        XCTAssertEqual(field("term").value as? String, "invoice")
+    }
+
+    func testLongTextAcrossExpandedRows() {
+        tap("collect")
+        tap("拍照／原文")
+        let source = field("sourceText")
+        XCTAssertTrue(source.waitForExistence(timeout: 10))
+        source.tap()
+        source.typeText("In class we watched a physical therapist measure how far a patient could move her shoulder and record the range of motion.")
+        if app.buttons["收起鍵盤"].exists { tap("收起鍵盤") }
+        XCTAssertTrue(app.staticTexts["一次收下整個片語"].waitForExistence(timeout: 5))
+        snap("16-select-phrase-tip")
+        tap("token.19")
+        tap("expandWords")
+        tap("token.21")
+        XCTAssertEqual(field("term").value as? String, "range of motion")
+        XCTAssertTrue(app.staticTexts["一次收下整個片語"].waitForNonExistence(timeout: 5))
+        snap("16-wrapped-phrase")
+        tap("expandWords")
+        XCTAssertEqual(field("term").value as? String, "range of motion")
     }
 }

@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 import Translation
+import TipKit
+import WrappingHStack
 
 struct CaptureView: View {
     @Environment(\.modelContext) private var context
@@ -21,6 +23,8 @@ struct CaptureView: View {
     @State private var source: String
     @State private var note: String
     @State private var details = false
+    @State private var expandedText = false
+    @State private var showExample = false
     @State private var scanText = ""
     @State private var start: Int?
     @State private var end: Int?
@@ -58,6 +62,13 @@ struct CaptureView: View {
 
     enum Mode: String, CaseIterable {
         case single = "手動", scan = "拍照／原文", list = "貼詞表"
+        var title: LocalizedStringKey {
+            switch self {
+            case .single: "手動"
+            case .scan: "拍照／原文"
+            case .list: "貼詞表"
+            }
+        }
     }
 
     init(deck: StudySet? = nil, editing: Flashcard? = nil, batch: Bool = false) {
@@ -92,7 +103,7 @@ struct CaptureView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if editing == nil {
                         Picker("收字方式", selection: $mode) {
-                            ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
                         }.pickerStyle(.segmented)
                     }
                     destination
@@ -116,10 +127,10 @@ struct CaptureView: View {
                 .background(Paper.page)
                 .safeAreaInset(edge: .bottom) { actions }
                 .navigationBarTitleDisplayMode(.inline)
-                .navigationTitle(editing == nil ? "收字" : "編輯詞卡")
+                .navigationTitle(editing == nil ? String(localized: "收字") : String(localized: "編輯詞卡"))
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(dirty ? "放棄" : (saved > 0 ? "完成" : "取消")) {
+                        Button(dirty ? String(localized: "放棄") : (saved > 0 ? String(localized: "完成") : String(localized: "取消"))) {
                             if dirty { endTyping(); discard = true } else { dismiss() }
                         }.accessibilityIdentifier("closeCapture")
                     }
@@ -138,13 +149,22 @@ struct CaptureView: View {
         }
         .onDisappear { SpeechService.shared.stop(); AudioRecorderService.shared.stopPlayback() }
         .onChange(of: term) { suggestion = "" }
-        .onChange(of: scanText) { start = nil; end = nil }
+        .onChange(of: scanText) { start = nil; end = nil; expandedText = false }
         .presentationDragIndicator(.visible)
         .presentationContentInteraction(.resizes)
         .interactiveDismissDisabled(dirty || busy)
         .alert("放棄尚未儲存的變更？", isPresented: $discard) {
             Button("繼續編輯", role: .cancel) {}
             Button("放棄變更", role: .destructive) { dismiss() }
+        }
+        .sheet(isPresented: $showExample) {
+            NavigationStack {
+                ExampleView(term: term.clean, meaning: meaning.clean) { request, text in
+                    guard request.term == term.clean, request.meaning.map({ $0 == meaning.clean }) ?? true else { return }
+                    note = ExampleDraft.append(text, to: note)
+                    details = true
+                }
+            }
         }
         .sheet(isPresented: $dict) { SystemDictionarySheet(term: term.clean) }
         .translationPresentation(isPresented: $translating, text: term.clean) { suggestion = $0 }
@@ -190,7 +210,7 @@ struct CaptureView: View {
                 Button("新增學習集", systemImage: "plus") { creating = true }
             } label: {
                 HStack {
-                    if !creating { Text(selected?.title ?? "我的單字").lineLimit(2); Spacer() }
+                    if !creating { Text(selected?.title ?? String(localized: "我的單字")).lineLimit(2); Spacer() }
                     Image(systemName: "chevron.down").font(.caption.bold())
                 }.frame(minHeight: 32)
             }.accessibilityLabel("選擇學習集")
@@ -219,16 +239,26 @@ struct CaptureView: View {
                     .lineLimit(2...8).accessibilityIdentifier("meaning")
                 if !suggestion.isEmpty {
                     Text("翻譯建議 · \(suggestion)").font(.subheadline)
-                    Button(meaning.clean.isEmpty ? "採用建議" : "用建議取代目前解釋") {
+                    Button(meaning.clean.isEmpty ? String(localized: "採用建議") : String(localized: "用建議取代目前解釋")) {
                         meaning = suggestion
                         suggestion = ""
                     }.font(.subheadline.bold())
+                }
+                if !term.clean.isEmpty {
+                    Button {
+                        endTyping()
+                        showExample = true
+                    } label: {
+                        Label("AI 例句", systemImage: "sparkles").font(.subheadline.bold())
+                            .padding(.horizontal, 14).frame(minHeight: 44)
+                            .background(Paper.wash, in: Capsule())
+                    }.accessibilityIdentifier("example")
                 }
             }.paperCard()
             ForEach(matches) { original in
                 VStack(alignment: .leading, spacing: 8) {
                     Label("已有同名詞卡", systemImage: "rectangle.on.rectangle").font(.headline)
-                    Text(original.definition.isEmpty ? "待確認" : original.definition)
+                    Text(original.definition.isEmpty ? String(localized: "待確認") : original.definition)
                     if !original.source.isEmpty { Text(original.source).foregroundStyle(.secondary) }
                     if editing == nil && (!source.clean.isEmpty || !note.clean.isEmpty) {
                         Button("只補來源和筆記到此卡") { append(to: original) }
@@ -288,7 +318,7 @@ struct CaptureView: View {
                 HStack {
                     Button("先存待確認") { requestSave(true) }.buttonStyle(FillButton(quiet: true))
                         .disabled(!canSave).accessibilityIdentifier("draft")
-                    Button(editing == nil ? "確認加入" : "確認儲存") { requestSave(false) }
+                    Button(editing == nil ? String(localized: "確認加入") : String(localized: "確認儲存")) { requestSave(false) }
                         .buttonStyle(FillButton()).disabled(!canConfirm).accessibilityIdentifier("confirm")
                 }
             }
@@ -336,23 +366,28 @@ struct CaptureView: View {
                 .lineLimit(2...6).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .accessibilityIdentifier("sourceText")
             if !tokens.isEmpty {
-                Text("點一個詞，或依序點片語的第一個和最後一個詞。").font(.footnote).foregroundStyle(.secondary)
-                ScrollView(.horizontal) {
-                    HStack {
-                        ForEach(tokens) { token in
-                            let picked = start.map {
-                                min($0, end ?? $0) <= token.id && token.id <= max($0, end ?? $0)
-                            } ?? false
-                            Button(token.value) {
-                                endTyping()
-                                if let first = start, end == nil, tokens.indices.contains(first) {
-                                    end = token.id
-                                    term = SourceWord.phrase(scanText, from: tokens[first], through: token)
-                                } else { start = token.id; end = nil; term = token.value }
-                            }.buttonStyle(.borderedProminent).tint(picked ? Color(hex: "A53B60") : Color(hex: "685779"))
-                                .accessibilityIdentifier("token.\(token.id)")
-                        }
+                if tokens.count > 1 {
+                    TipView(PhraseTip())
+                }
+                WrappingHStack(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
+                    ForEach(tokens.prefix(expandedText ? tokens.count : 20)) { token in
+                        let picked = start.map {
+                            min($0, end ?? $0) <= token.id && token.id <= max($0, end ?? $0)
+                        } ?? false
+                        Button(token.value) {
+                            endTyping()
+                            if let first = start, end == nil, tokens.indices.contains(first) {
+                                if first != token.id { PhraseTip().invalidate(reason: .actionPerformed) }
+                                end = token.id
+                                term = SourceWord.phrase(scanText, from: tokens[first], through: token)
+                            } else { start = token.id; end = nil; term = token.value }
+                        }.buttonStyle(.borderedProminent).tint(picked ? Color(hex: "A53B60") : Color(hex: "685779"))
+                            .accessibilityIdentifier("token.\(token.id)")
                     }
+                }
+                if tokens.count > 20 {
+                    Button(expandedText ? String(localized: "收合原文") : String(localized: "展開全文")) { expandedText.toggle() }
+                        .accessibilityIdentifier("expandWords")
                 }
                 Button("把原文加到筆記") {
                     note = [note.clean, scanText.clean].filter { !$0.isEmpty }.joined(separator: "\n")
@@ -388,7 +423,7 @@ struct CaptureView: View {
         scanImage = image
         do {
             let lines = try await OCRService.recognizeLines(from: image)
-            if lines.isEmpty { issue = "沒有找到文字。可對照照片手動輸入，或重拍清楚一點。" }
+            if lines.isEmpty { issue = String(localized: "沒有找到文字。可對照照片手動輸入，或重拍清楚一點。") }
             else { scanText = lines.joined(separator: "\n") }
         } catch { issue = error.localizedDescription }
     }
@@ -403,7 +438,7 @@ struct CaptureView: View {
 
     private func target() -> StudySet {
         if !creating, let selected { return selected }
-        let deck = StudySet(title: newName.clean.isEmpty ? "我的單字" : newName.clean)
+        let deck = StudySet(title: newName.clean.isEmpty ? String(localized: "我的單字") : newName.clean)
         context.insert(deck)
         return deck
     }

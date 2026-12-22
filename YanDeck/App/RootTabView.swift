@@ -63,7 +63,7 @@ struct RootTabView: View {
             .background(.regularMaterial).overlay(alignment: .top) { Divider() }
     }
 
-    private func tab(_ showLibrary: Bool, _ name: String, _ icon: String) -> some View {
+    private func tab(_ showLibrary: Bool, _ name: LocalizedStringKey, _ icon: String) -> some View {
         Button { library = showLibrary } label: {
             VStack(spacing: 4) {
                 Image(systemName: icon).font(.title3)
@@ -91,7 +91,7 @@ struct RootTabView: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("研卡  /  \(now.formatted(.dateTime.locale(Locale(identifier: "zh_TW")).month().day().weekday()))")
+                        Text("研卡  /  \(now.formatted(.dateTime.month().day().weekday()))")
                             .font(.subheadline.bold()).foregroundStyle(Paper.tint)
                         Text("今日").font(.largeTitle.bold()).foregroundStyle(Paper.ink)
                     }
@@ -99,7 +99,7 @@ struct RootTabView: View {
                     Button { sheet = .settings } label: {
                         Image(systemName: "slider.horizontal.3").font(.title3.bold())
                             .frame(width: 46, height: 46).background(Paper.sheet, in: Circle())
-                    }.accessibilityLabel("複習設定")
+                    }.accessibilityLabel("複習設定").accessibilityIdentifier("settings")
                 }
                 if sets.isEmpty {
                     VStack(spacing: 16) {
@@ -122,7 +122,7 @@ struct RootTabView: View {
                     }
                     if !included.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(studied.isEmpty ? "自由加練 · 本週學習集" : "自由加練 · 今天練過的 \(studied.count) 張")
+                            Text(studied.isEmpty ? String(localized: "自由加練 · 本週學習集") : String(localized: "自由加練 · 今天練過的 \(studied.count) 張"))
                                 .font(.subheadline.bold()).foregroundStyle(.secondary)
                             PracticeButtons(targets: studied.isEmpty ? included : studied, pool: included)
                         }
@@ -153,10 +153,10 @@ struct RootTabView: View {
         return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 2) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(pending != nil ? "接著上次練習" : (count > 0 ? "今日複習" : "目前沒有到期卡"))
+                    Text(pending != nil ? String(localized: "接著上次練習") : (count > 0 ? String(localized: "今日複習") : String(localized: "目前沒有到期卡")))
                         .font(.title2.bold()).foregroundStyle(Paper.ink)
                     if count > 0 {
-                        Text(pending != nil ? "還有 \(count) 張卡" : "到期 \(count - fresh) 張  ·  新詞 \(fresh) 張")
+                        Text(pending != nil ? String(localized: "還有 \(count) 張卡") : String(localized: "到期 \(count - fresh) 張  ·  新詞 \(fresh) 張"))
                             .font(.callout).foregroundStyle(Paper.tint)
                     }
                 }
@@ -176,7 +176,7 @@ struct RootTabView: View {
                         activeRound = round
                     } catch { issue = error.localizedDescription }
                 } label: {
-                    Label(pending == nil ? "開始本輪" : "繼續第 \(pending!.completed + 1) 步", systemImage: "play.fill")
+                    Label(pending == nil ? String(localized: "開始本輪") : String(localized: "繼續第 \(pending!.completed + 1) 步"), systemImage: "play.fill")
                 }.buttonStyle(FillButton()).accessibilityIdentifier("start")
             } else {
                 if !sets.contains(where: \.inToday) {
@@ -197,6 +197,7 @@ struct RootTabView: View {
 }
 
 struct StudySettings: View {
+    @State private var showingLogin = false
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \StudySet.title) private var sets: [StudySet]
     @AppStorage(FSRSEngine.dailyNewLimitKey) private var limit = 4
@@ -212,8 +213,12 @@ struct StudySettings: View {
                 Section("如何看進度") {
                     Text("自由加練不改變排程。選擇題錯題會獨立保存在學習集。\n\n「跨日想起」只計算初學日之後、當天第一次正式回想的結果。提示和猜錯都算需要再練。翻卡、加星號和補答不改變這個結果。")
                 }
+                AccountSection { showingLogin = true }
             }.navigationTitle("複習設定").navigationBarTitleDisplayMode(.inline)
                 .toolbar { Button("完成") { dismiss() } }
+                .navigationDestination(isPresented: $showingLogin) {
+                    ExampleView().navigationBarBackButtonHidden()
+                }
         }
     }
 }

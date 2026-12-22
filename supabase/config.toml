@@ -1,0 +1,8 @@
+project_id = "yandeck"
+
+[auth]
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[functions.example]
+verify_jwt = true

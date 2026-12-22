@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import SwiftData
 
 @main
@@ -6,6 +7,7 @@ struct YanDeckApp: App {
     let modelContainer: ModelContainer
 
     init() {
+        var tipOptions: [Tips.ConfigurationOption] = [.displayFrequency(.immediate)]
         let schema = Schema([
             Folder.self,
             Tag.self,
@@ -18,8 +20,10 @@ struct YanDeckApp: App {
         #if DEBUG && targetEnvironment(simulator)
         if let token = ProcessInfo.processInfo.environment["YAN_TEST_STORE"], UUID(uuidString: token) != nil {
             storeName = "UITest-" + token
+            tipOptions.append(.datastoreLocation(.url(URL.temporaryDirectory.appending(path: storeName + ".tips"))))
         }
         #endif
+        try? Tips.configure(tipOptions)
         let configuration = ModelConfiguration(
             storeName,
             schema: schema,

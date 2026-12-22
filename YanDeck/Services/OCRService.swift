@@ -8,7 +8,7 @@ enum OCRServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidImage:
-            return "無法讀取圖片進行文字辨識"
+            return String(localized: "無法讀取圖片進行文字辨識")
         }
     }
 }

@@ -78,7 +78,7 @@ struct SetRow: View {
                     .background((deck.inToday ? Paper.wash : Paper.violet.opacity(0.1)), in: .rect(cornerRadius: 14))
                 VStack(alignment: .leading, spacing: 5) {
                     Text(deck.title).font(.headline).foregroundStyle(Paper.ink).lineLimit(2)
-                    Text([deck.folder?.name, "\(deck.cards.count) 張", deck.inToday ? "列入今日" : nil].compactMap { $0 }.joined(separator: " · "))
+                    Text([deck.folder?.name, String(localized: "\(deck.cards.count) 張"), deck.inToday ? String(localized: "列入今日") : nil].compactMap { $0 }.joined(separator: " · "))
                         .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer()
@@ -100,7 +100,7 @@ struct StarButton: View {
             Image(systemName: card.isStarred ? "star.fill" : "star")
                 .foregroundStyle(card.isStarred ? Color.orange : Color.secondary)
                 .frame(width: 44, height: 44).contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityLabel(card.isStarred ? "取消星號" : "加星號")
+        }.buttonStyle(.plain).accessibilityLabel(card.isStarred ? String(localized: "取消星號") : String(localized: "加星號"))
             .accessibilityIdentifier("star.\(card.displayTerm)").issueAlert($issue)
     }
 }
@@ -117,7 +117,8 @@ struct WordRow: View {
                         Text(card.definition).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                     }
                     if card.choiceAttempts > 0 {
-                        Text("\(card.choicePending ? "待重考" : "上次答對") · 選擇題答對 \(card.choiceAttempts - card.choiceMisses) / \(card.choiceAttempts)")
+                        let status = card.choicePending ? String(localized: "待重考") : String(localized: "上次答對")
+                        Text("\(status) · 選擇題答對 \(card.choiceAttempts - card.choiceMisses) / \(card.choiceAttempts)")
                             .font(.caption.bold()).foregroundStyle(card.choicePending ? Paper.tint : Paper.mint)
                     }
                     if !card.ready { Text("待確認").font(.caption.bold()).foregroundStyle(Paper.tint) }
@@ -140,7 +141,7 @@ struct SpeakButtons: View {
             } label: {
                 Image(systemName: slow ? "tortoise" : "speaker.wave.2")
                     .frame(width: 42, height: 44).contentShape(Rectangle())
-            }.buttonStyle(.borderless).accessibilityLabel(slow ? "慢速朗讀" : "朗讀")
+            }.buttonStyle(.borderless).accessibilityLabel(slow ? String(localized: "慢速朗讀") : String(localized: "朗讀"))
                 .disabled(text.clean.isEmpty)
         }
     }
@@ -152,7 +153,7 @@ struct IncludeSet: View {
     let deck: StudySet
     var showTitle = false
     var body: some View {
-        Toggle(showTitle ? deck.title : "列入今日複習", isOn: Binding(get: { deck.inToday }, set: { include in
+        Toggle(showTitle ? deck.title : String(localized: "列入今日複習"), isOn: Binding(get: { deck.inToday }, set: { include in
             do { try context.persist { deck.inToday = include } }
             catch { issue = error.localizedDescription }
         })).tint(Paper.mint).issueAlert($issue)

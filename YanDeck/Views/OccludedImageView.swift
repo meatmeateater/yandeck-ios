@@ -72,7 +72,7 @@ struct OccludedImageView: View {
                         }
                         .overlay {
                             if !showUnderlying {
-                                Text(isFocused ? "？考此處" : (focusedOcclusionID == nil ? "?" : "—"))
+                                Text(isFocused ? String(localized: "？考此處") : (focusedOcclusionID == nil ? "?" : "—"))
                                     .font(.caption2.bold())
                                     .foregroundStyle(.white)
                                     .lineLimit(1)

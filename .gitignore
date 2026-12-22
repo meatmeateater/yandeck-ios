@@ -9,3 +9,6 @@ build/
 *.mobileprovision
 Config/Local.xcconfig
 .env
+.env.*
+supabase/.temp/
+supabase/.branches/

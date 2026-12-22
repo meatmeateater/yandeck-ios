@@ -1,10 +1,11 @@
 import SwiftUI
+import TipKit
 import SwiftData
 
 struct PracticeButtons: View {
     let targets: [Flashcard]
     let pool: [Flashcard]
-    var reviewTitle = "再複習"
+    var reviewTitle: LocalizedStringKey = "再複習"
     @State private var quiz: ChoiceRun?
     @State private var practice: StudyRound?
     var body: some View {
@@ -56,7 +57,7 @@ struct ChoiceView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text(run.round == 1 ? "選出正確的意思" : "錯題重考").font(.headline)
+                    Text(run.round == 1 ? String(localized: "選出正確的意思") : String(localized: "錯題重考")).font(.headline)
                     Spacer()
                     Text("\(run.index + 1) / \(run.questions.count)").monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -100,12 +101,15 @@ struct ChoiceView: View {
         }.safeAreaInset(edge: .bottom) {
             if answered {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(right ? "答對了" : "已記下錯題，下一輪再考", systemImage: right ? "checkmark.circle.fill" : "arrow.clockwise.circle.fill")
+                    Label(right ? String(localized: "答對了") : String(localized: "已記下錯題，下一輪再考"), systemImage: right ? "checkmark.circle.fill" : "arrow.clockwise.circle.fill")
                         .font(.headline).foregroundStyle(right ? Paper.mint : Paper.tint)
                     if !right { Text(card.choiceAnswer).font(.callout).lineLimit(2) }
-                    Button(run.index + 1 == run.questions.count ? "看本輪結果" : "下一題") {
+                    Button(run.index + 1 == run.questions.count ? String(localized: "看本輪結果") : String(localized: "下一題")) {
                         SpeechService.shared.stop()
                         run.advance()
+                        if run.current == nil && run.round == 1 && !run.missed.isEmpty {
+                            Task { await MissedCardsTip.missedRound.donate() }
+                        }
                     }.buttonStyle(FillButton()).accessibilityIdentifier("nextChoice")
                 }.pageWidth().padding(.vertical, 10).background(.regularMaterial)
             }
@@ -128,7 +132,7 @@ struct ChoiceView: View {
                 Spacer(minLength: 0)
                 if wrong || correct {
                     Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .accessibilityLabel(correct ? "正確答案" : "答錯")
+                        .accessibilityLabel(correct ? String(localized: "正確答案") : String(localized: "答錯"))
                 }
             }.foregroundStyle(ink).padding(14).background(Paper.sheet, in: .rect(cornerRadius: 18))
                 .overlay { RoundedRectangle(cornerRadius: 18).stroke(ink.opacity(correct || wrong ? 0.9 : 0.08), lineWidth: 2) }
@@ -141,13 +145,13 @@ struct ChoiceView: View {
             VStack(spacing: 18) {
                 Image(systemName: run.passed ? "checkmark.seal.fill" : "arrow.triangle.2.circlepath")
                     .font(.system(size: 56)).foregroundStyle(run.passed ? Paper.mint : Paper.tint).padding(.top, 18)
-                Text(run.passed ? "全部答對了" : "還有 \(run.missed.count) 題再練")
+                Text(run.passed ? String(localized: "全部答對了") : String(localized: "還有 \(run.missed.count) 題再練"))
                     .font(.title.bold()).accessibilityIdentifier(run.passed ? "quizPassed" : "quizMissed")
                 VStack(spacing: 12) {
-                    LabeledContent("第一輪答對", value: "\(run.firstScore ?? 0) / \(run.tested)")
+                    LabeledContent(String(localized: "第一輪答對"), value: "\(run.firstScore ?? 0) / \(run.tested)")
                     if run.round > 1 {
                         Divider()
-                        LabeledContent("第 \(run.round) 輪答對", value: "\(run.score) / \(run.questions.count)")
+                        LabeledContent(String(localized: "第 \(run.round) 輪答對"), value: "\(run.score) / \(run.questions.count)")
                     }
                 }.font(.headline).paperCard()
                 if run.tested < run.targets.count {

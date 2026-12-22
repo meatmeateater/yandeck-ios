@@ -9,7 +9,7 @@ extension UTType {
 
 enum TransferError: LocalizedError {
     case media
-    var errorDescription: String? { "備份中的照片或錄音不完整，請在來源裝置確認後重新匯出。" }
+    var errorDescription: String? { String(localized: "備份中的照片或錄音不完整，請在來源裝置確認後重新匯出。") }
 }
 
 enum DeckPackageError: LocalizedError {
@@ -18,7 +18,7 @@ enum DeckPackageError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidArchive:
-            return "無法解析 YanDeck 牌組檔，請確認檔案格式是否正確。"
+            return String(localized: "無法解析 YanDeck 牌組檔，請確認檔案格式是否正確。")
         }
     }
 }

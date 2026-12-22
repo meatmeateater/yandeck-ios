@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import SwiftData
 import UniformTypeIdentifiers
 
@@ -50,11 +51,11 @@ struct LibraryView: View {
                         Button("全部課程") { course = "" }
                         ForEach(courses, id: \.self) { name in Button(name) { course = name } }
                     } label: {
-                        Label(course.isEmpty ? "全部課程" : course, systemImage: "chevron.down")
+                        Label(course.isEmpty ? String(localized: "全部課程") : course, systemImage: "chevron.down")
                     }
                     Spacer()
                     Button { starred.toggle() } label: {
-                        Label("星號", systemImage: starred ? "star.fill" : "star")
+                        Label(String(localized: "星號"), systemImage: starred ? "star.fill" : "star")
                     }.foregroundStyle(starred ? Color.orange : Paper.tint).accessibilityIdentifier("onlyStar")
                 }.font(.headline).frame(minHeight: 42)
                 if !starred {
@@ -101,7 +102,7 @@ struct LibraryView: View {
     }
     private func install(restore: Bool = false) {
         do { try OriginalLibrary.install(context, restore: restore) }
-        catch { issue = "原版教材未完整匯入，請重試。\(error.localizedDescription)" }
+        catch { issue = String(localized: "原版教材未完整匯入，請重試。\(error.localizedDescription)") }
     }
 }
 
@@ -185,7 +186,7 @@ struct SetEditor: View {
                     }
                 }
                 Toggle("列入今日複習", isOn: $include)
-            }.navigationTitle(deck == nil ? "新增學習集" : "編輯學習集")
+            }.navigationTitle(deck == nil ? String(localized: "新增學習集") : String(localized: "編輯學習集"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
@@ -226,6 +227,15 @@ struct DeckView: View {
     @State private var issue: String?
     enum Scope: String, CaseIterable {
         case all = "全部", star = "星號", missed = "再練", incorrect = "錯題", pending = "待確認"
+        var title: LocalizedStringKey {
+            switch self {
+            case .all: "全部"
+            case .star: "星號"
+            case .missed: "再練"
+            case .incorrect: "錯題"
+            case .pending: "待確認"
+            }
+        }
         func matches(_ card: Flashcard) -> Bool {
             switch self {
             case .all: true
@@ -265,7 +275,11 @@ struct DeckView: View {
                         }.tint(Paper.mint)
                     }
                     if pending > 0 {
-                        Button("只考錯題 · \(pending) 張") { wrongQuiz = ChoiceRun(targets: deck.sortedCards.filter(\.choicePending), pool: deck.sortedCards) }
+                        TipView(MissedCardsTip())
+                        Button("只考錯題 · \(pending) 張") {
+                            MissedCardsTip().invalidate(reason: .actionPerformed)
+                            wrongQuiz = ChoiceRun(targets: deck.sortedCards.filter(\.choicePending), pool: deck.sortedCards)
+                        }
                             .font(.subheadline.bold()).accessibilityIdentifier("onlyWrong")
                     }
                     Text("「再練」是今日自評，「錯題」是選擇題答錯的詞。加練不改變排程。")
@@ -277,10 +291,10 @@ struct DeckView: View {
                     Button("收字", systemImage: "plus") { add = true }.font(.headline)
                 }.padding(.top, 4)
                 Picker("範圍", selection: $filter) {
-                    ForEach(Scope.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(Scope.allCases, id: \.self) { Text($0.title).tag($0) }
                 }.pickerStyle(.segmented)
                 if cards.isEmpty {
-                    ContentUnavailableView(filter == .incorrect ? "目前沒有選擇題錯題" : "這裡還沒有詞卡", systemImage: "rectangle.stack")
+                    ContentUnavailableView(filter == .incorrect ? String(localized: "目前沒有選擇題錯題") : String(localized: "這裡還沒有詞卡"), systemImage: "rectangle.stack")
                 }
                 ForEach(cards) { WordRow(card: $0) }
             }.pageWidth().padding(.vertical)
@@ -345,7 +359,7 @@ struct RestorePackage: ViewModifier {
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 let input = try Data(contentsOf: url)
                 let archive = try DeckPackageCodec.unpack(input)
-                description = "「\(archive.title)」共 \(archive.cards.count) 張，含原使用者的進度與私人資料。會新增一份副本，預設不列入今日。"
+                description = String(localized: "「\(archive.title)」共 \(archive.cards.count) 張，含原使用者的進度與私人資料。會新增一份副本，預設不列入今日。")
                 data = input
                 confirm = true
             } catch { issue = error.localizedDescription }

@@ -6,6 +6,11 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		FA0200000000000000000000 /* WrappingHStack in Frameworks */ = {isa = PBXBuildFile; productRef = FA0100000000000000000000 /* WrappingHStack */; };
+		FA1200000000000000000000 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = FA1100000000000000000000 /* Auth */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		000000000000000201000000 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -24,10 +29,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		FEAB00110011001100110011 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Build.xcconfig; sourceTree = SOURCE_ROOT; };
 		000000000000000000000120 /* YanDeckFamily.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YanDeckFamily.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000220 /* YanDeckTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YanDeckTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000320 /* YanDeckUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YanDeckUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FEAB00110011001100110011 /* Config/Build.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Build.xcconfig; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -52,6 +57,8 @@
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				FA1200000000000000000000 /* Auth in Frameworks */,
+				FA0200000000000000000000 /* WrappingHStack in Frameworks */,
 			);
 		};
 		000000000000000230000000 /* Frameworks */ = {
@@ -70,7 +77,7 @@
 		000000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				FEAB00110011001100110011,
+				FEAB00110011001100110011 /* Config/Build.xcconfig */,
 				000000000000000000000010 /* YanDeck */,
 				000000000000000000000011 /* YanDeckTests */,
 				000000000000000000000012 /* YanDeckUITests */,
@@ -105,6 +112,10 @@
 				000000000000000000000010 /* YanDeck */,
 			);
 			name = YanDeckFamily;
+			packageProductDependencies = (
+				FA1100000000000000000000 /* Auth */,
+				FA0100000000000000000000 /* WrappingHStack */,
+			);
 			productName = YanDeckFamily;
 			productReference = 000000000000000000000120 /* YanDeckFamily.app */;
 			productType = "com.apple.product-type.application";
@@ -183,6 +194,10 @@
 			);
 			mainGroup = 000000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FA1000000000000000000000 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				FA0000000000000000000000 /* XCRemoteSwiftPackageReference "WrappingHStack" */,
+			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
 			projectDirPath = "";
@@ -247,7 +262,7 @@
 /* Begin XCBuildConfiguration section */
 		000000000000000011000000 /* Debug configuration for PBXProject "YanDeckFamily" */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = FEAB00110011001100110011;
+			baseConfigurationReference = FEAB00110011001100110011 /* Config/Build.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -313,7 +328,7 @@
 		};
 		000000000000000012000000 /* Release configuration for PBXProject "YanDeckFamily" */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = FEAB00110011001100110011;
+			baseConfigurationReference = FEAB00110011001100110011 /* Config/Build.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -559,6 +574,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FA0000000000000000000000 /* XCRemoteSwiftPackageReference "WrappingHStack" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ksemianov/WrappingHStack.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.2.0;
+			};
+		};
+		FA1000000000000000000000 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.35.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		FA0100000000000000000000 /* WrappingHStack */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FA0000000000000000000000 /* XCRemoteSwiftPackageReference "WrappingHStack" */;
+			productName = WrappingHStack;
+		};
+		FA1100000000000000000000 /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FA1000000000000000000000 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 000000000000000000000000 /* Project object */;
 }

@@ -44,7 +44,7 @@ struct ImageOcclusionEditorView: View {
                                             .stroke(Color.white, lineWidth: 1.5)
                                     }
                                     .overlay {
-                                        Text(rect.label.isEmpty ? "遮罩" : rect.label)
+                                        Text(rect.label.isEmpty ? String(localized: "遮罩") : rect.label)
                                             .font(.caption2.bold())
                                             .foregroundStyle(.white)
                                     }
