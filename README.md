@@ -4,9 +4,25 @@
 
 ![研卡，從講義收字到錯題重考](Preview/cover.png)
 
-## 為什麼做研卡？
+## SwiftUI 期末專題 #261
 
-妹妹念物理治療系，要記住一大堆專有名詞。我剛好在準備多益，也想把閱讀時遇到的字留下來。兩個人需要的教材完全不同，卻都希望能在通勤時離線複習，考前只練最容易忘記的字。這是我為 iOS 課程期末專題做的 App。
+我妹需要背物理治療專有名詞，我也正在準備多益，所以做了一款可以從講義收詞、離線複習的 App。
+
+| 課程要求 | 實作 | Demo |
+| --- | --- | --- |
+| TipKit | [PhraseTip 和 MissedCardsTip](YanDeck/Views/StudyTips.swift) | [選詞提示](Preview/Promo/01-select-phrase-tip.png) |
+| SPM | [WrappingHStack 自動換行](YanDeck/Views/CaptureView.swift#L372-L389) | [跨行選詞](Preview/Promo/02-wrapped-phrase.png) |
+| 登入 | [Supabase Auth 帳密登入](YanDeck/Services/ExampleService.swift#L115-L135) | [登入表單](Preview/Promo/03-login.png) |
+| AI | [Groq 例句與翻譯](supabase/functions/example/index.ts#L48-L83) | [invoice 例句](Preview/Promo/04-ai-invoice.png) |
+| SwiftData | [Flashcard 資料模型](YanDeck/Models/Flashcard.swift) | [重開後讀回筆記](Preview/Promo/05-back-invoice.png) |
+| 多國語言 | [繁中與英文 String Catalog](YanDeck/Localizable.xcstrings) | [介面對照](Preview/Promo/06-language.png) |
+| 特別功能 | [Supabase Edge Function](supabase/functions/example/index.ts) 和 [PostgreSQL 用量管理](supabase/migrations/20261223000100_example_quota.sql) | [請求流程](Preview/Promo/07-backend.png) |
+
+### 操作 Demo
+
+![研卡七項功能示範](Preview/demo.gif)
+
+GIF 由 iPhone 模擬器操作截圖剪輯。登入表單為獨立測試，例句與儲存使用實際連線結果，最後以流程圖說明後端處理。
 
 ## 畫面與操作
 
@@ -26,12 +42,6 @@
 - 介面支援繁體中文與英文。透過 iOS 的 App 語言設定切換。單字、筆記、學習集內容和朗讀語言保持原樣。
 - 設定雲端後，可用 [Supabase Auth](https://github.com/supabase/supabase-swift) 登入並產生 AI 例句。按「產生例句」才會傳送英文詞、語言及自行勾選的詞義。結果可編輯，按「加入筆記」後仍須儲存詞卡。AI 可能出錯，請依講義核對。
 - [雲端設定、免費額度與測試方式](supabase/README.md) · [伺服器函式](supabase/functions/example/index.ts) · [用量限制](supabase/migrations/20261223000100_example_quota.sql)。管理者需先建立帳號。相同裝置共用本機詞庫，登入與登出不搬移資料。
-
-### 操作 Demo
-
-<img src="Preview/demo.gif" width="310" alt="從選片語、加入例句到錯題重考">
-
-前段以模擬器截圖示範跨行選片語、AI 例句與翻卡，後段節錄 iPhone 12 Pro 模擬器的重考錄影。第一輪答對 1/2，第二輪只剩一題。離開後可從「只考錯題」找回尚未答對的字，答對後仍保留歷次作答統計。
 
 ## 在 Xcode 執行
 
