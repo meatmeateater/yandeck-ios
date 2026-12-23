@@ -67,7 +67,3 @@ GIF 由 iPhone 模擬器操作截圖剪輯。登入表單為獨立測試，例�
 ## 測試
 
 選擇 iPhone 模擬器後按 ⌘U。[單元測試](YanDeckTests) 和 [介面測試](YanDeckUITests) 涵蓋詞表匯入、圖卡、重啟續練、錯題重考、備份還原、語言切換及登入與例句流程。測試使用獨立的詞庫，雲端回應由測試程式攔截。後端另外執行 `node --test supabase/example.test.mjs`。
-
-另在 iPhone 12 Pro 模擬器以實際帳號測過 range of motion 與 invoice。兩個詞都能生成雙語例句，存檔後重開仍保留原有筆記與新增內容。這兩個案例只驗證串接與儲存流程，例句內容仍需自行核對。
-
-開發過程使用 Codex 協助整理需求、實作與撰寫測試。
