@@ -8,9 +8,9 @@ enum MediaStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidImageData:
-            return String(localized: "無法解析圖片資料")
+            return String(localized: "無法解析圖片資料", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
         case .encodingFailed:
-            return String(localized: "圖片或音訊編碼失敗")
+            return String(localized: "圖片或音訊編碼失敗", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
         }
     }
 }

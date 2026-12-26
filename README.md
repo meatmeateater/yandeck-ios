@@ -35,11 +35,18 @@ GIF 由 iPhone 模擬器操作截圖剪輯。登入表單為獨立測試，例�
 3. **今日複習**　先練到期卡，再加入新詞。預設每天 4 個新詞，每輪最多 10 張。正式練習逐題儲存，當天可以接續。自由複習不限次數，不影響正式排程。
 4. **選擇題**　每題有 2 至 4 個選項。答錯的詞會留在「錯題」，下一輪只考這些詞。只剩一題時，其他選項仍從原題庫抽取。首次成績與補考分開記錄。
 
+### 介面語言與朗讀
+
+- 在「今日」右上角打開「複習設定」，從「介面語言」選擇「繁體中文」或「English」。選擇會立即生效並保留到下次啟動。預設「跟隨系統」沿用 iOS 的 App 語言。
+- 切換介面不會翻譯原本的單字與筆記。AI 例句會依介面語言附上繁中翻譯或英文解釋。
+- 收字、翻卡和文字選擇題都有喇叭與烏龜按鈕，分別使用一般和慢速朗讀。朗讀依詞卡正反面的語言設定，使用裝置上的可用聲音。
+
+[語言設定](YanDeck/App/AppLanguage.swift) · [首頁與設定選單](YanDeck/App/RootTabView.swift) · [朗讀實作](YanDeck/Services/SpeechService.swift)
+
 ### 收字時的選用功能
 
 - 從講義選片語時，文字會隨螢幕寬度換行。較長的講義先列出 20 個詞，點「展開全文」繼續選。使用 Swift Package Manager 引入 [WrappingHStack](https://github.com/ksemianov/WrappingHStack)。
 - 用 TipKit 在首次選片語，以及答錯後回到學習集時顯示提示。完成操作或關閉提示後，不再重複教學。
-- 介面支援繁體中文與英文。透過 iOS 的 App 語言設定切換。單字、筆記、學習集內容和朗讀語言保持原樣。
 - 設定雲端後，可用 [Supabase Auth](https://github.com/supabase/supabase-swift) 登入並產生 AI 例句。按「產生例句」才會傳送英文詞、語言及自行勾選的詞義。結果可編輯，按「加入筆記」後仍須儲存詞卡。AI 可能出錯，請依講義核對。
 - [雲端設定、免費額度與測試方式](supabase/README.md) · [伺服器函式](supabase/functions/example/index.ts) · [用量限制](supabase/migrations/20261223000100_example_quota.sql)。管理者需先建立帳號。相同裝置共用本機詞庫，登入與登出不搬移資料。
 

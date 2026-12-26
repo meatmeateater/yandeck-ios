@@ -51,11 +51,11 @@ struct LibraryView: View {
                         Button("全部課程") { course = "" }
                         ForEach(courses, id: \.self) { name in Button(name) { course = name } }
                     } label: {
-                        Label(course.isEmpty ? String(localized: "全部課程") : course, systemImage: "chevron.down")
+                        Label(course.isEmpty ? String(localized: "全部課程", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : course, systemImage: "chevron.down")
                     }
                     Spacer()
                     Button { starred.toggle() } label: {
-                        Label(String(localized: "星號"), systemImage: starred ? "star.fill" : "star")
+                        Label(String(localized: "星號", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), systemImage: starred ? "star.fill" : "star")
                     }.foregroundStyle(starred ? Color.orange : Paper.tint).accessibilityIdentifier("onlyStar")
                 }.font(.headline).frame(minHeight: 42)
                 if !starred {
@@ -102,7 +102,7 @@ struct LibraryView: View {
     }
     private func install(restore: Bool = false) {
         do { try OriginalLibrary.install(context, restore: restore) }
-        catch { issue = String(localized: "原版教材未完整匯入，請重試。\(error.localizedDescription)") }
+        catch { issue = String(localized: "原版教材未完整匯入，請重試。\(error.localizedDescription)", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) }
     }
 }
 
@@ -186,7 +186,7 @@ struct SetEditor: View {
                     }
                 }
                 Toggle("列入今日複習", isOn: $include)
-            }.navigationTitle(deck == nil ? String(localized: "新增學習集") : String(localized: "編輯學習集"))
+            }.navigationTitle(deck == nil ? String(localized: "新增學習集", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "編輯學習集", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
@@ -294,7 +294,7 @@ struct DeckView: View {
                     ForEach(Scope.allCases, id: \.self) { Text($0.title).tag($0) }
                 }.pickerStyle(.segmented)
                 if cards.isEmpty {
-                    ContentUnavailableView(filter == .incorrect ? String(localized: "目前沒有選擇題錯題") : String(localized: "這裡還沒有詞卡"), systemImage: "rectangle.stack")
+                    ContentUnavailableView(filter == .incorrect ? String(localized: "目前沒有選擇題錯題", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "這裡還沒有詞卡", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), systemImage: "rectangle.stack")
                 }
                 ForEach(cards) { WordRow(card: $0) }
             }.pageWidth().padding(.vertical)
@@ -359,7 +359,7 @@ struct RestorePackage: ViewModifier {
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 let input = try Data(contentsOf: url)
                 let archive = try DeckPackageCodec.unpack(input)
-                description = String(localized: "「\(archive.title)」共 \(archive.cards.count) 張，含原使用者的進度與私人資料。會新增一份副本，預設不列入今日。")
+                description = String(localized: "「\(archive.title)」共 \(archive.cards.count) 張，含原使用者的進度與私人資料。會新增一份副本，預設不列入今日。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
                 data = input
                 confirm = true
             } catch { issue = error.localizedDescription }

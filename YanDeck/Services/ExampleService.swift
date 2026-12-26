@@ -26,13 +26,13 @@ enum ExampleFailure: Error, Equatable {
 
     var message: String {
         switch self {
-        case .setup: String(localized: "尚未設定雲端例句。仍可離線收字與複習。")
-        case .login: String(localized: "無法登入，請確認電子郵件及密碼。")
-        case .expired: String(localized: "登入已失效，請重新登入。")
-        case .limit: String(localized: "已達使用上限，請稍後再試或明天再來。")
-        case .unavailable: String(localized: "暫時無法取得例句。仍可儲存詞卡。")
-        case .invalid: String(localized: "請使用 80 字元以內的英文詞或片語，附上的意思限 160 字元。")
-        case .offline: String(localized: "連線失敗或逾時。仍可離線儲存詞卡。")
+        case .setup: String(localized: "尚未設定雲端例句。仍可離線收字與複習。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
+        case .login: String(localized: "無法登入，請確認電子郵件及密碼。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
+        case .expired: String(localized: "登入已失效，請重新登入。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
+        case .limit: String(localized: "已達使用上限，請稍後再試或明天再來。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
+        case .unavailable: String(localized: "暫時無法取得例句。仍可儲存詞卡。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
+        case .invalid: String(localized: "請使用 80 字元以內的英文詞或片語，附上的意思限 160 字元。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
+        case .offline: String(localized: "連線失敗或逾時。仍可離線儲存詞卡。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
         }
     }
 }

@@ -120,7 +120,7 @@ struct ExampleView: View {
             if service.busy {
                 ProgressView("正在產生例句…")
             } else {
-                Button(output.isEmpty ? String(localized: "產生例句") : String(localized: "重新產生")) { generate() }
+                Button(output.isEmpty ? String(localized: "產生例句", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "重新產生", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) { generate() }
                     .buttonStyle(FillButton(quiet: !output.isEmpty)).disabled(!draft.valid)
                     .accessibilityIdentifier("generate")
             }

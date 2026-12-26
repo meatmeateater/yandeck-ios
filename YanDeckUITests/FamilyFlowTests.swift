@@ -250,6 +250,37 @@ final class FamilyFlowTests: XCTestCase {
         snap("13-picture-quiz")
         tap("closeQuiz")
     }
+    func testLanguageInReviewSettings() {
+        tap("collect")
+        let term = field("term")
+        term.tap()
+        term.typeText("invoice")
+        tap("draft")
+        XCTAssertTrue(app.buttons["draftList"].waitForExistence(timeout: 10))
+        tap("settings")
+        tap("English")
+        XCTAssertTrue(app.navigationBars["Review settings"].waitForExistence(timeout: 5))
+        snap("20-language-settings")
+        tap("Done")
+        XCTAssertTrue(app.buttons["draftList"].label.contains("1 card to check"))
+        XCTAssertTrue(app.staticTexts["Today"].exists)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Today"].waitForExistence(timeout: 10))
+        tap("draftList")
+        tap("edit.invoice")
+        XCTAssertEqual(field("term").value as? String, "invoice")
+        XCTAssertEqual(app.buttons["example"].label, "AI Example")
+        app.terminate()
+        app.launch()
+        tap("settings")
+        tap("繁體中文")
+        XCTAssertTrue(app.navigationBars["複習設定"].waitForExistence(timeout: 5))
+        tap("跟隨系統")
+        tap("完成")
+        XCTAssertTrue(app.staticTexts["今日"].waitForExistence(timeout: 5))
+    }
+
     func testEnglishOfflineExampleDismissAndLanguageChange() {
         app.terminate()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

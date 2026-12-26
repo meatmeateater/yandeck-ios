@@ -127,10 +127,10 @@ struct CaptureView: View {
                 .background(Paper.page)
                 .safeAreaInset(edge: .bottom) { actions }
                 .navigationBarTitleDisplayMode(.inline)
-                .navigationTitle(editing == nil ? String(localized: "收字") : String(localized: "編輯詞卡"))
+                .navigationTitle(editing == nil ? String(localized: "收字", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "編輯詞卡", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(dirty ? String(localized: "放棄") : (saved > 0 ? String(localized: "完成") : String(localized: "取消"))) {
+                        Button(dirty ? String(localized: "放棄", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : (saved > 0 ? String(localized: "完成", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "取消", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))) {
                             if dirty { endTyping(); discard = true } else { dismiss() }
                         }.accessibilityIdentifier("closeCapture")
                     }
@@ -210,7 +210,7 @@ struct CaptureView: View {
                 Button("新增學習集", systemImage: "plus") { creating = true }
             } label: {
                 HStack {
-                    if !creating { Text(selected?.title ?? String(localized: "我的單字")).lineLimit(2); Spacer() }
+                    if !creating { Text(selected?.title ?? String(localized: "我的單字", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)).lineLimit(2); Spacer() }
                     Image(systemName: "chevron.down").font(.caption.bold())
                 }.frame(minHeight: 32)
             }.accessibilityLabel("選擇學習集")
@@ -239,7 +239,7 @@ struct CaptureView: View {
                     .lineLimit(2...8).accessibilityIdentifier("meaning")
                 if !suggestion.isEmpty {
                     Text("翻譯建議 · \(suggestion)").font(.subheadline)
-                    Button(meaning.clean.isEmpty ? String(localized: "採用建議") : String(localized: "用建議取代目前解釋")) {
+                    Button(meaning.clean.isEmpty ? String(localized: "採用建議", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "用建議取代目前解釋", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) {
                         meaning = suggestion
                         suggestion = ""
                     }.font(.subheadline.bold())
@@ -258,7 +258,7 @@ struct CaptureView: View {
             ForEach(matches) { original in
                 VStack(alignment: .leading, spacing: 8) {
                     Label("已有同名詞卡", systemImage: "rectangle.on.rectangle").font(.headline)
-                    Text(original.definition.isEmpty ? String(localized: "待確認") : original.definition)
+                    Text(original.definition.isEmpty ? String(localized: "待確認", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : original.definition)
                     if !original.source.isEmpty { Text(original.source).foregroundStyle(.secondary) }
                     if editing == nil && (!source.clean.isEmpty || !note.clean.isEmpty) {
                         Button("只補來源和筆記到此卡") { append(to: original) }
@@ -318,7 +318,7 @@ struct CaptureView: View {
                 HStack {
                     Button("先存待確認") { requestSave(true) }.buttonStyle(FillButton(quiet: true))
                         .disabled(!canSave).accessibilityIdentifier("draft")
-                    Button(editing == nil ? String(localized: "確認加入") : String(localized: "確認儲存")) { requestSave(false) }
+                    Button(editing == nil ? String(localized: "確認加入", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "確認儲存", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) { requestSave(false) }
                         .buttonStyle(FillButton()).disabled(!canConfirm).accessibilityIdentifier("confirm")
                 }
             }
@@ -386,7 +386,7 @@ struct CaptureView: View {
                     }
                 }
                 if tokens.count > 20 {
-                    Button(expandedText ? String(localized: "收合原文") : String(localized: "展開全文")) { expandedText.toggle() }
+                    Button(expandedText ? String(localized: "收合原文", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "展開全文", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) { expandedText.toggle() }
                         .accessibilityIdentifier("expandWords")
                 }
                 Button("把原文加到筆記") {
@@ -423,7 +423,7 @@ struct CaptureView: View {
         scanImage = image
         do {
             let lines = try await OCRService.recognizeLines(from: image)
-            if lines.isEmpty { issue = String(localized: "沒有找到文字。可對照照片手動輸入，或重拍清楚一點。") }
+            if lines.isEmpty { issue = String(localized: "沒有找到文字。可對照照片手動輸入，或重拍清楚一點。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) }
             else { scanText = lines.joined(separator: "\n") }
         } catch { issue = error.localizedDescription }
     }
@@ -438,7 +438,7 @@ struct CaptureView: View {
 
     private func target() -> StudySet {
         if !creating, let selected { return selected }
-        let deck = StudySet(title: newName.clean.isEmpty ? String(localized: "我的單字") : newName.clean)
+        let deck = StudySet(title: newName.clean.isEmpty ? String(localized: "我的單字", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : newName.clean)
         context.insert(deck)
         return deck
     }

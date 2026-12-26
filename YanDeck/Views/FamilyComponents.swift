@@ -78,7 +78,7 @@ struct SetRow: View {
                     .background((deck.inToday ? Paper.wash : Paper.violet.opacity(0.1)), in: .rect(cornerRadius: 14))
                 VStack(alignment: .leading, spacing: 5) {
                     Text(deck.title).font(.headline).foregroundStyle(Paper.ink).lineLimit(2)
-                    Text([deck.folder?.name, String(localized: "\(deck.cards.count) 張"), deck.inToday ? String(localized: "列入今日") : nil].compactMap { $0 }.joined(separator: " · "))
+                    Text([deck.folder?.name, String(localized: "\(deck.cards.count) 張", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), deck.inToday ? String(localized: "列入今日", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : nil].compactMap { $0 }.joined(separator: " · "))
                         .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer()
@@ -100,7 +100,7 @@ struct StarButton: View {
             Image(systemName: card.isStarred ? "star.fill" : "star")
                 .foregroundStyle(card.isStarred ? Color.orange : Color.secondary)
                 .frame(width: 44, height: 44).contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityLabel(card.isStarred ? String(localized: "取消星號") : String(localized: "加星號"))
+        }.buttonStyle(.plain).accessibilityLabel(card.isStarred ? String(localized: "取消星號", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "加星號", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
             .accessibilityIdentifier("star.\(card.displayTerm)").issueAlert($issue)
     }
 }
@@ -117,7 +117,7 @@ struct WordRow: View {
                         Text(card.definition).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                     }
                     if card.choiceAttempts > 0 {
-                        let status = card.choicePending ? String(localized: "待重考") : String(localized: "上次答對")
+                        let status = card.choicePending ? String(localized: "待重考", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "上次答對", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
                         Text("\(status) · 選擇題答對 \(card.choiceAttempts - card.choiceMisses) / \(card.choiceAttempts)")
                             .font(.caption.bold()).foregroundStyle(card.choicePending ? Paper.tint : Paper.mint)
                     }
@@ -141,7 +141,7 @@ struct SpeakButtons: View {
             } label: {
                 Image(systemName: slow ? "tortoise" : "speaker.wave.2")
                     .frame(width: 42, height: 44).contentShape(Rectangle())
-            }.buttonStyle(.borderless).accessibilityLabel(slow ? String(localized: "慢速朗讀") : String(localized: "朗讀"))
+            }.buttonStyle(.borderless).accessibilityLabel(slow ? String(localized: "慢速朗讀", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "朗讀", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                 .disabled(text.clean.isEmpty)
         }
     }
@@ -153,7 +153,7 @@ struct IncludeSet: View {
     let deck: StudySet
     var showTitle = false
     var body: some View {
-        Toggle(showTitle ? deck.title : String(localized: "列入今日複習"), isOn: Binding(get: { deck.inToday }, set: { include in
+        Toggle(showTitle ? deck.title : String(localized: "列入今日複習", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), isOn: Binding(get: { deck.inToday }, set: { include in
             do { try context.persist { deck.inToday = include } }
             catch { issue = error.localizedDescription }
         })).tint(Paper.mint).issueAlert($issue)

@@ -3,6 +3,7 @@ import SwiftData
 
 struct RootTabView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var phase
     @Query(sort: \StudySet.updatedAt, order: .reverse) private var sets: [StudySet]
     @Query private var cards: [Flashcard]
@@ -91,7 +92,7 @@ struct RootTabView: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("研卡  /  \(now.formatted(.dateTime.month().day().weekday()))")
+                        Text("研卡  /  \(now.formatted(.dateTime.month().day().weekday().locale(locale)))")
                             .font(.subheadline.bold()).foregroundStyle(Paper.tint)
                         Text("今日").font(.largeTitle.bold()).foregroundStyle(Paper.ink)
                     }
@@ -122,7 +123,7 @@ struct RootTabView: View {
                     }
                     if !included.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(studied.isEmpty ? String(localized: "自由加練 · 本週學習集") : String(localized: "自由加練 · 今天練過的 \(studied.count) 張"))
+                            Text(studied.isEmpty ? String(localized: "自由加練 · 本週學習集", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "自由加練 · 今天練過的 \(studied.count) 張", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                                 .font(.subheadline.bold()).foregroundStyle(.secondary)
                             PracticeButtons(targets: studied.isEmpty ? included : studied, pool: included)
                         }
@@ -153,10 +154,10 @@ struct RootTabView: View {
         return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 2) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(pending != nil ? String(localized: "接著上次練習") : (count > 0 ? String(localized: "今日複習") : String(localized: "目前沒有到期卡")))
+                    Text(pending != nil ? String(localized: "接著上次練習", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : (count > 0 ? String(localized: "今日複習", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "目前沒有到期卡", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)))
                         .font(.title2.bold()).foregroundStyle(Paper.ink)
                     if count > 0 {
-                        Text(pending != nil ? String(localized: "還有 \(count) 張卡") : String(localized: "到期 \(count - fresh) 張  ·  新詞 \(fresh) 張"))
+                        Text(pending != nil ? String(localized: "還有 \(count) 張卡", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "到期 \(count - fresh) 張  ·  新詞 \(fresh) 張", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                             .font(.callout).foregroundStyle(Paper.tint)
                     }
                 }
@@ -176,14 +177,14 @@ struct RootTabView: View {
                         activeRound = round
                     } catch { issue = error.localizedDescription }
                 } label: {
-                    Label(pending == nil ? String(localized: "開始本輪") : String(localized: "繼續第 \(pending!.completed + 1) 步"), systemImage: "play.fill")
+                    Label(pending == nil ? String(localized: "開始本輪", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "繼續第 \(pending!.completed + 1) 步", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), systemImage: "play.fill")
                 }.buttonStyle(FillButton()).accessibilityIdentifier("start")
             } else {
                 if !sets.contains(where: \.inToday) {
                     Button("選擇本週學習集") { sheet = .settings }.buttonStyle(FillButton())
                 } else {
                     if let date = cards.filter({ $0.scheduled && ($0.introducedAt != nil || $0.lastReviewedAt != nil) && $0.nextReviewAt > now }).map(\.nextReviewAt).min() {
-                        Text("下次複習 \(date.formatted(.relative(presentation: .named)))").foregroundStyle(.secondary)
+                        Text("下次複習 \(date.formatted(.relative(presentation: .named).locale(locale)))").foregroundStyle(.secondary)
                     } else if plan.availableNew > 0 {
                         Text("今日新詞額度已用完，可到設定調整。").foregroundStyle(.secondary)
                     }
@@ -197,6 +198,7 @@ struct RootTabView: View {
 }
 
 struct StudySettings: View {
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.system
     @State private var showingLogin = false
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \StudySet.title) private var sets: [StudySet]
@@ -204,6 +206,17 @@ struct StudySettings: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Picker("介面語言", selection: $language) {
+                        Text("跟隨系統").tag(AppLanguage.system)
+                        Text(verbatim: "繁體中文").tag(AppLanguage.traditionalChinese)
+                        Text(verbatim: "English").tag(AppLanguage.english)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("interfaceLanguage")
+                } header: {
+                    Label("介面語言", systemImage: "globe")
+                }
                 Section {
                     Stepper("每天最多 \(limit) 個新詞", value: $limit, in: 0...50)
                 } footer: { Text("一輪最多 10 張，先練到期卡。設成 0 就只複習舊詞。") }

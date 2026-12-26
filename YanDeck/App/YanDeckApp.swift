@@ -4,6 +4,7 @@ import SwiftData
 
 @main
 struct YanDeckApp: App {
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.system
     let modelContainer: ModelContainer
 
     init() {
@@ -40,6 +41,7 @@ struct YanDeckApp: App {
     var body: some Scene {
         WindowGroup {
             RootTabView()
+                .environment(\.locale, language.locale)
         }
         .modelContainer(modelContainer)
     }

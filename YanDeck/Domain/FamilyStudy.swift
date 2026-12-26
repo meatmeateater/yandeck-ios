@@ -28,7 +28,7 @@ extension Flashcard {
     var needsWork: Bool {
         records.last(where: { $0.stage != .retry && $0.stage != .preview })?.independent == false
     }
-    var displayTerm: String { term.clean.isEmpty ? String(localized: "圖片卡") : term }
+    var displayTerm: String { term.clean.isEmpty ? String(localized: "圖片卡", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : term }
     func containsText(_ search: String) -> Bool {
         search.clean.isEmpty || [term, abbreviation, source, notes, definition].contains {
             $0.localizedCaseInsensitiveContains(search.clean)

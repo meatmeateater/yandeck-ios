@@ -24,7 +24,7 @@ private struct StudyFace: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 0) {
-                Text(preview ? String(localized: "新詞") : answer ? String(localized: "解釋") : String(localized: "單字"))
+                Text(preview ? String(localized: "新詞", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : answer ? String(localized: "解釋", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "單字", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                     .font(.subheadline.bold()).foregroundStyle(Paper.tint)
                 Spacer()
                 SpeakButtons(text: preview ? card.term : wording, language: preview ? card.studySet?.frontLang ?? "en-US" : language)
@@ -70,9 +70,9 @@ private struct StudyFace: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { flip() }
             .accessibilityIdentifier("face")
-                .accessibilityHint(formal ? (answer ? "" : String(localized: "點一下看答案")) : String(localized: "點一下翻面"))
+                .accessibilityHint(formal ? (answer ? "" : String(localized: "點一下看答案", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) : String(localized: "點一下翻面", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
             if !formal || !answer {
-                Text(formal ? String(localized: "先說出意思，再點卡片看答案") : String(localized: "點一下翻面"))
+                Text(formal ? String(localized: "先說出意思，再點卡片看答案", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "點一下翻面", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                     .font(.footnote).foregroundStyle(.secondary).padding(.bottom, 8).onTapGesture(perform: flip)
             }
         }.paperCard(20)
@@ -130,7 +130,7 @@ struct BrowserView: View {
                         Button { move(1) } label: {
                             Image(systemName: index == stack.count - 1 ? "arrow.counterclockwise" : "arrow.right")
                                 .frame(width: 54, height: 54).background(Paper.sheet, in: Circle())
-                        }.accessibilityLabel(index == stack.count - 1 ? String(localized: "從頭再看") : String(localized: "下一張"))
+                        }.accessibilityLabel(index == stack.count - 1 ? String(localized: "從頭再看", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "下一張", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                     }.font(.title3.bold())
                     HStack {
                         Button { shuffled.toggle(); stack = shuffled ? cards.shuffled() : cards; move(-index) } label: {
@@ -138,7 +138,7 @@ struct BrowserView: View {
                         }.foregroundStyle(shuffled ? Paper.tint : Color.secondary)
                         Spacer()
                         Button { reverse.toggle(); flipped = false; stopSound() } label: {
-                            Label(reverse ? String(localized: "先看解釋") : String(localized: "先看單字"), systemImage: "arrow.left.arrow.right")
+                            Label(reverse ? String(localized: "先看解釋", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "先看單字", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), systemImage: "arrow.left.arrow.right")
                         }
                     }.font(.callout.bold()).paperCard()
                     Text("左滑下一張，右滑上一張。自由翻卡不計分。").font(.footnote).foregroundStyle(.secondary)
@@ -186,11 +186,11 @@ struct RoundView: View {
                 } else { result }
             }
             .background(Paper.page.ignoresSafeArea())
-            .navigationTitle(round.current == nil ? String(localized: "本輪結果") : round.isPractice ? String(localized: "自由複習") : String(localized: "今日複習"))
+            .navigationTitle(round.current == nil ? String(localized: "本輪結果", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : round.isPractice ? String(localized: "自由複習", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "今日複習", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(round.current == nil ? String(localized: "完成") : round.isPractice ? String(localized: "結束") : String(localized: "暫停")) { dismiss() }.accessibilityIdentifier("pause")
+                    Button(round.current == nil ? String(localized: "完成", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : round.isPractice ? String(localized: "結束", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "暫停", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) { dismiss() }.accessibilityIdentifier("pause")
                 }
                 if round.current != nil && !round.isPractice {
                     ToolbarItem(placement: .primaryAction) {
@@ -206,7 +206,7 @@ struct RoundView: View {
             .alert("已經練了五分鐘", isPresented: $rest) {
                 Button("先收工") { dismiss() }
                 Button("繼續練") { seconds = 0 }
-            } message: { Text(round.isPractice ? String(localized: "自由複習不改變今日進度。") : String(localized: "已保存進度，今天隨時可以接著練。")) }
+            } message: { Text(round.isPractice ? String(localized: "自由複習不改變今日進度。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "已保存進度，今天隨時可以接著練。", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) }
             .alert("移到待確認？", isPresented: $checkDraft) {
                 Button("取消", role: .cancel) {}
                 Button("移出本輪") {
@@ -223,7 +223,7 @@ struct RoundView: View {
     private func question(_ step: StudyStep, _ card: Flashcard) -> some View {
         let preview = step.stage == .preview
         let revealed = preview || step.revealed
-        let label = preview ? String(localized: "第一次看") : step.stage == .retry ? String(localized: "再練一次") : String(localized: "自己回想")
+        let label = preview ? String(localized: "第一次看", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : step.stage == .retry ? String(localized: "再練一次", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "自己回想", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if round.isPractice {
@@ -279,10 +279,10 @@ struct RoundView: View {
                 WordArt()
                 Text("這輪完成了").font(.title.bold()).accessibilityIdentifier("finished")
                 VStack(spacing: 14) {
-                    LabeledContent(String(localized: "首次自己想起"), value: round.attempts == 0 ? String(localized: "尚未回想") : "\(round.correct) / \(round.attempts)")
+                    LabeledContent(String(localized: "首次自己想起", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), value: round.attempts == 0 ? String(localized: "尚未回想", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : "\(round.correct) / \(round.attempts)")
                     Divider()
-                    LabeledContent(String(localized: "需要再練"), value: String(localized: "\(round.missed.count) 張"))
-                    if !round.isPractice { LabeledContent(String(localized: "認識新詞"), value: String(localized: "\(round.learned) 張")) }
+                    LabeledContent(String(localized: "需要再練", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), value: String(localized: "\(round.missed.count) 張", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
+                    if !round.isPractice { LabeledContent(String(localized: "認識新詞", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), value: String(localized: "\(round.learned) 張", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) }
                 }.font(.headline).paperCard()
                 if round.learned > 0 && round.learned < 3 {
                     Text("新詞會稍後再問，先讓記憶隔一段時間。").font(.subheadline).foregroundStyle(.secondary)
@@ -295,7 +295,7 @@ struct RoundView: View {
                         seconds = 0
                     }.buttonStyle(FillButton(quiet: true)).accessibilityIdentifier("repeatRound")
                 }
-                Button(round.isPractice ? String(localized: "結束加練") : String(localized: "回到今日")) { dismiss() }.frame(minHeight: 44).accessibilityIdentifier("finish")
+                Button(round.isPractice ? String(localized: "結束加練", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "回到今日", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) { dismiss() }.frame(minHeight: 44).accessibilityIdentifier("finish")
                 if !round.missed.isEmpty {
                     Text("需要再練的詞").font(.title3.bold()).frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(cards.filter { round.missed.contains($0.id) }) { WordRow(card: $0) }

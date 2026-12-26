@@ -57,7 +57,7 @@ struct ChoiceView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text(run.round == 1 ? String(localized: "選出正確的意思") : String(localized: "錯題重考")).font(.headline)
+                    Text(run.round == 1 ? String(localized: "選出正確的意思", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "錯題重考", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)).font(.headline)
                     Spacer()
                     Text("\(run.index + 1) / \(run.questions.count)").monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -101,10 +101,10 @@ struct ChoiceView: View {
         }.safeAreaInset(edge: .bottom) {
             if answered {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(right ? String(localized: "答對了") : String(localized: "已記下錯題，下一輪再考"), systemImage: right ? "checkmark.circle.fill" : "arrow.clockwise.circle.fill")
+                    Label(right ? String(localized: "答對了", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "已記下錯題，下一輪再考", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), systemImage: right ? "checkmark.circle.fill" : "arrow.clockwise.circle.fill")
                         .font(.headline).foregroundStyle(right ? Paper.mint : Paper.tint)
                     if !right { Text(card.choiceAnswer).font(.callout).lineLimit(2) }
-                    Button(run.index + 1 == run.questions.count ? String(localized: "看本輪結果") : String(localized: "下一題")) {
+                    Button(run.index + 1 == run.questions.count ? String(localized: "看本輪結果", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "下一題", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale)) {
                         SpeechService.shared.stop()
                         run.advance()
                         if run.current == nil && run.round == 1 && !run.missed.isEmpty {
@@ -132,7 +132,7 @@ struct ChoiceView: View {
                 Spacer(minLength: 0)
                 if wrong || correct {
                     Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .accessibilityLabel(correct ? String(localized: "正確答案") : String(localized: "答錯"))
+                        .accessibilityLabel(correct ? String(localized: "正確答案", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "答錯", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                 }
             }.foregroundStyle(ink).padding(14).background(Paper.sheet, in: .rect(cornerRadius: 18))
                 .overlay { RoundedRectangle(cornerRadius: 18).stroke(ink.opacity(correct || wrong ? 0.9 : 0.08), lineWidth: 2) }
@@ -145,13 +145,13 @@ struct ChoiceView: View {
             VStack(spacing: 18) {
                 Image(systemName: run.passed ? "checkmark.seal.fill" : "arrow.triangle.2.circlepath")
                     .font(.system(size: 56)).foregroundStyle(run.passed ? Paper.mint : Paper.tint).padding(.top, 18)
-                Text(run.passed ? String(localized: "全部答對了") : String(localized: "還有 \(run.missed.count) 題再練"))
+                Text(run.passed ? String(localized: "全部答對了", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale) : String(localized: "還有 \(run.missed.count) 題再練", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale))
                     .font(.title.bold()).accessibilityIdentifier(run.passed ? "quizPassed" : "quizMissed")
                 VStack(spacing: 12) {
-                    LabeledContent(String(localized: "第一輪答對"), value: "\(run.firstScore ?? 0) / \(run.tested)")
+                    LabeledContent(String(localized: "第一輪答對", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), value: "\(run.firstScore ?? 0) / \(run.tested)")
                     if run.round > 1 {
                         Divider()
-                        LabeledContent(String(localized: "第 \(run.round) 輪答對"), value: "\(run.score) / \(run.questions.count)")
+                        LabeledContent(String(localized: "第 \(run.round) 輪答對", bundle: AppLanguage.current.bundle, locale: AppLanguage.current.locale), value: "\(run.score) / \(run.questions.count)")
                     }
                 }.font(.headline).paperCard()
                 if run.tested < run.targets.count {
