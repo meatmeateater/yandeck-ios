@@ -4,10 +4,7 @@
 
 ![研卡，從講義收字到錯題重考](Preview/cover.png)
 
-## SwiftUI 期末專題 #261
-
-我妹需要背物理治療專有名詞，我也正在準備多益，所以做了一款可以從講義收詞、離線複習的 App。
-
+## SwiftUI 期末專題
 | 課程要求 | 實作 | Demo |
 | --- | --- | --- |
 | TipKit | [PhraseTip 和 MissedCardsTip](YanDeck/Views/StudyTips.swift) | [選詞提示](Preview/Promo/01-select-phrase-tip.png) |
